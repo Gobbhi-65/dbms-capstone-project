@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1420px;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+    padding: 18px 22px;
+  }
+  .hdr {
+    color: #38bdf8;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #334155;
+  }
+  .cmd {
+    color: #4ade80;
+    font-size: 12px;
+    margin-bottom: 10px;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  pre {
+    font-family: inherit;
+    font-size: 11.5px;
+    line-height: 1.38;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #f1f5f9;
+  }
+</style>
+</head>
+<body>
+  <div class="hdr">MongoDB 9.0 (food_ordering_nosql.menu_details) — Semi-Structured Document, Find, UpdateOne &amp; Aggregate</div>
+  <div class="cmd">$ mongosh --quiet mongodb/queries_aggregations.js</div>
+  <pre>=== 1. SAMPLE SEMI-STRUCTURED DOCUMENT (menu_details, food_item_id: 1) ===
+{&quot;food_item_id&quot;:1,&quot;restaurant_id&quot;:1,&quot;restaurant_name&quot;:&quot;Saffron &amp; Ember Kitchen&quot;,&quot;cuisine_type&quot;:&quot;Indian&quot;,&quot;item_name&quot;:&quot;Old Delhi Butter Chicken&quot;}
+  ingredients: [&quot;chicken tikka&quot;,&quot;tomato puree&quot;,&quot;cream&quot;,&quot;butter&quot;,&quot;kasuri methi&quot;,&quot;garam masala&quot;]
+  allergens: [&quot;dairy&quot;] | dietary_tags: [&quot;gluten-free&quot;,&quot;halal&quot;,&quot;high-protein&quot;,&quot;chef-curated&quot;] | spice_level: &quot;mild&quot;
+  nutrition: {&quot;calories&quot;:696,&quot;protein_g&quot;:23,&quot;carbs_g&quot;:20,&quot;fat_g&quot;:27,&quot;fiber_g&quot;:11}
+  customizations[0]: {&quot;group&quot;:&quot;Spice Preference&quot;,&quot;required&quot;:true,&quot;options&quot;:[{&quot;name&quot;:&quot;Mild&quot;,&quot;extra_price&quot;:0},{&quot;name&quot;:&quot;Medium&quot;,&quot;extra_price&quot;:0},{&quot;name&quot;:&quot;Chef Spicy&quot;,&quot;extra_price&quot;:0.5}]}
+  customizations[1]: {&quot;group&quot;:&quot;Accompaniment&quot;,&quot;required&quot;:false,&quot;options&quot;:[{&quot;name&quot;:&quot;Garlic Naan&quot;,&quot;extra_price&quot;:2.95},{&quot;name&quot;:&quot;Steamed Basmati Rice&quot;,&quot;extra_price&quot;:2.5},{&quot;name&quot;:&quot;Extra Gravy&quot;,&quot;extra_price&quot;:2}]}
+  prep_notes: &quot;Prepared fresh to order at Saffron &amp; Ember Kitchen (New York).&quot; | is_chef_special: true | avg_prep_time_mins: 24 | seasonal_badge: &quot;Winter Chef Favorite 2026&quot;
+
+=== 2. FIND QUERY: Vegan &amp; Gluten-Free Dishes (No Nuts/Dairy) ===
+{&quot;food_item_id&quot;:64,&quot;restaurant_name&quot;:&quot;Lotus Thai Street Kitchen&quot;,&quot;item_name&quot;:&quot;Drunken Basil Tofu Noodles&quot;,&quot;spice_level&quot;:&quot;extra-hot&quot;,&quot;nutrition&quot;:{&quot;calories&quot;:621}}
+{&quot;food_item_id&quot;:164,&quot;restaurant_name&quot;:&quot;Bangkok Basil Bistro&quot;,&quot;item_name&quot;:&quot;Drunken Basil Tofu Noodles&quot;,&quot;spice_level&quot;:&quot;extra-hot&quot;,&quot;nutrition&quot;:{&quot;calories&quot;:814}}
+{&quot;food_item_id&quot;:264,&quot;restaurant_name&quot;:&quot;Heritage Thai Eatery&quot;,&quot;item_name&quot;:&quot;Express Drunken Basil Tofu Noodles&quot;,&quot;spice_level&quot;:&quot;extra-hot&quot;,&quot;nutrition&quot;:{&quot;calories&quot;:321}}
+{&quot;food_item_id&quot;:364,&quot;restaurant_name&quot;:&quot;Sunlit Thai Kitchen&quot;,&quot;item_name&quot;:&quot;Signature Drunken Basil Tofu Noodles&quot;,&quot;spice_level&quot;:&quot;extra-hot&quot;,&quot;nutrition&quot;:{&quot;calories&quot;:714}}
+
+=== 3. UPDATEONE RESULT (food_item_id: 1) ===
+{&quot;acknowledged&quot;:true,&quot;insertedId&quot;:null,&quot;matchedCount&quot;:1,&quot;modifiedCount&quot;:0,&quot;upsertedCount&quot;:0}
+
+=== 4. AGGREGATE PIPELINE A: Avg Calories &amp; Protein per Restaurant ===
+{&quot;items&quot;:10,&quot;restaurant&quot;:&quot;Saffron &amp; Ember Kitchen&quot;,&quot;cuisine&quot;:&quot;Indian&quot;,&quot;avg_cal&quot;:473.8,&quot;avg_protein_g&quot;:21.5}
+{&quot;items&quot;:10,&quot;restaurant&quot;:&quot;Napoli Woodfire Trattoria&quot;,&quot;cuisine&quot;:&quot;Italian&quot;,&quot;avg_cal&quot;:529.4,&quot;avg_protein_g&quot;:17.1}
+{&quot;items&quot;:10,&quot;restaurant&quot;:&quot;Sakura Umami House&quot;,&quot;cuisine&quot;:&quot;Japanese&quot;,&quot;avg_cal&quot;:496.3,&quot;avg_protein_g&quot;:22}
+{&quot;items&quot;:10,&quot;restaurant&quot;:&quot;Taco Mercado Cantina&quot;,&quot;cuisine&quot;:&quot;Mexican&quot;,&quot;avg_cal&quot;:588.3,&quot;avg_protein_g&quot;:21.3}
+{&quot;items&quot;:10,&quot;restaurant&quot;:&quot;Iron Skillet Burger Co.&quot;,&quot;cuisine&quot;:&quot;American&quot;,&quot;avg_cal&quot;:561.1,&quot;avg_protein_g&quot;:25.1}
+
+=== 5. AGGREGATE PIPELINE B: Top Dietary Tags Across Platform ===
+{&quot;dish_count&quot;:2000,&quot;dietary_tag&quot;:&quot;gluten-free&quot;,&quot;avg_calories&quot;:485.3}
+{&quot;dish_count&quot;:1440,&quot;dietary_tag&quot;:&quot;high-protein&quot;,&quot;avg_calories&quot;:552.6}
+{&quot;dish_count&quot;:1120,&quot;dietary_tag&quot;:&quot;vegan&quot;,&quot;avg_calories&quot;:490.6}
+{&quot;dish_count&quot;:1080,&quot;dietary_tag&quot;:&quot;vegetarian&quot;,&quot;avg_calories&quot;:450.2}
+{&quot;dish_count&quot;:280,&quot;dietary_tag&quot;:&quot;halal&quot;,&quot;avg_calories&quot;:582.5}
+{&quot;dish_count&quot;:280,&quot;dietary_tag&quot;:&quot;keto&quot;,&quot;avg_calories&quot;:580.4}</pre>
+</body>
+</html>

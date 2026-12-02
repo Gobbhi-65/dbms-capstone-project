@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1420px;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+    padding: 18px 22px;
+  }
+  .hdr {
+    color: #38bdf8;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #334155;
+  }
+  .cmd {
+    color: #4ade80;
+    font-size: 12px;
+    margin-bottom: 10px;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  pre {
+    font-family: inherit;
+    font-size: 11.5px;
+    line-height: 1.38;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #f1f5f9;
+  }
+</style>
+</head>
+<body>
+  <div class="hdr">Indexing &amp; Query Optimization Verification — MySQL EXPLAIN ANALYZE &amp; MongoDB executionStats</div>
+  <div class="cmd">$ python scripts/run_benchmarks.py</div>
+  <pre>=== MYSQL 8.0 EXPLAIN ANALYZE &amp; 25-RUN MEDIAN BENCHMARK (BEFORE vs AFTER INDEXING) ===
+
+[B1] Restaurant City + Cuisine + Rating  --&gt;  Speedup: 1.51x  (Median: 0.384 ms -&gt; 0.255 ms)
+  BEFORE (cost=42.25):
+    -&gt; Sort: restaurant.rating DESC  (cost=41.2 rows=400) (actual time=0.306..0.306 rows=1 loops=1)
+        -&gt; Filter: ((restaurant.is_active = 1) and (restaurant.city = &#x27;New York&#x27;) and (restaurant.cuisine_type = &#x27;Italian&#x27;) and (restaurant.rating &gt;= 4.50))  (cost=41.2 rows=400) (actual time=0.144..0.294 rows=1 loops=1)
+            -&gt; Table scan on RESTAURANT  (cost=41.2 rows=400) (actual time=0.141..0.261 rows=400 loops=1)
+  AFTER  (cost=0.71):
+    -&gt; Index range scan on RESTAURANT using idx_rest_city_cuisine_active_rating over (city = &#x27;New York&#x27; AND cuisine_type = &#x27;Italian&#x27; AND is_active = 1 AND 4.50 &lt;= rating) (reverse), with index condition: ((restaurant.is_active = 1) and (restaurant.city = &#x27;New York&#x27;) and (restaurant.cuisine_type = &#x27;Italian&#x27;) and (restaurant.rating &gt;= 4.50))  (cost=0.71 rows=1) (actual time=0.0119..0.0138 rows=1 loops=1)
+
+[B2] Veg Food Items Price Filter (Top 25)  --&gt;  Speedup: 4.49x  (Median: 1.652 ms -&gt; 0.368 ms)
+  BEFORE (cost=502.21):
+    -&gt; Limit: 25 row(s)  (cost=498 rows=25) (actual time=1.44..1.44 rows=25 loops=1)
+        -&gt; Sort: food_item.price, limit input to 25 row(s) per chunk  (cost=498 rows=4026) (actual time=1.43..1.44 rows=25 loops=1)
+            -&gt; Filter: ((food_item.is_veg = 1) and (food_item.is_available = 1) and (food_item.price between 12.00 and 13.50))  (cost=498 rows=4026) (actual time=0.038..1.39 rows=271 loops=1)
+                -&gt; Table scan on FOOD_ITEM  (cost=498 rows=4026) (actual time=0.0334..1.08 rows=4000 loops=1)
+  AFTER  (cost=320.98):
+    -&gt; Limit: 25 row(s)  (cost=321 rows=25) (actual time=0.0514..0.0559 rows=25 loops=1)
+        -&gt; Index range scan on FOOD_ITEM using idx_food_avail_veg_price over (is_available = 1 AND is_veg = 1 AND 12.00 &lt;= price &lt;= 13.50), with index condition: ((food_item.is_veg = 1) and (food_item.is_available = 1) and (food_item.price between 12.00 and 13.50))  (cost=321 rows=271) (actual time=0.0508..0.0542 rows=25 loops=1)
+
+[B3] Food Keyword Search (&#x27;Truffle&#x27;)  --&gt;  Speedup: 4.14x  (Median: 4.2 ms -&gt; 1.015 ms)
+  BEFORE (cost=582.22):
+    -&gt; Sort: food_item.price  (cost=498 rows=4026) (actual time=3.47..3.47 rows=115 loops=1)
+        -&gt; Filter: ((food_item.is_available = 1) and ((food_item.item_name like &#x27;%Truffle%&#x27;) or (food_item.`description` like &#x27;%Truffle%&#x27;)))  (cost=498 rows=4026) (actual time=0.0367..3.43 rows=115 loops=1)
+            -&gt; Table scan on FOOD_ITEM  (cost=498 rows=4026) (actual time=0.0271..1.12 rows=4000 loops=1)
+  AFTER  (cost=1.08):
+    -&gt; Sort row IDs: food_item.price  (cost=1.08 rows=1) (actual time=0.5..0.572 rows=115 loops=1)
+        -&gt; Filter: ((food_item.is_available = 1) and (match food_item.item_name,food_item.`description` against (&#x27;+Truffle&#x27; in boolean mode)))  (cost=1.08 rows=1) (actual time=0.0328..0.458 rows=115 loops=1)
+            -&gt; Full-text index search on FOOD_ITEM using ft_food_name_desc (item_name=&#x27;+Truffle&#x27;)  (cost=1.08 rows=1) (actual time=0.0314..0.446 rows=120 loops=1)
+
+[B4] Q4 Delivered Orders Revenue Aggregation  --&gt;  Speedup: 4.69x  (Median: 13.848 ms -&gt; 2.95 ms)
+  BEFORE (cost=1229.95):
+    -&gt; Limit: 10 row(s)  (actual time=14.1..14.1 rows=10 loops=1)
+        -&gt; Sort: revenue DESC, limit input to 10 row(s) per chunk  (actual time=14.1..14.1 rows=10 loops=1)
+            -&gt; Stream results  (cost=1252 rows=223) (actual time=0.315..14 rows=391 loops=1)
+                -&gt; Group aggregate: sum(orders.total_amount), count(0)  (cost=1252 rows=223) (actual time=0.313..13.9 rows=391 loops=1)
+                    -&gt; Filter: ((orders.order_status = &#x27;DELIVERED&#x27;) and (orders.order_date between &#x27;2026-09-01 00:00:00&#x27; and &#x27;2026-11-30 23:59:59&#x27;))  (cost=1230 rows=223) (actual time=0.124..13.6 rows=2272 loops=1)
+                        -&gt; Index scan on ORDERS using fk_orders_restaurant  (cost=1230 rows=12057) (actual time=0.118..9.43 rows=12000 loops=1)
+  AFTER  (cost=460.42):
+    -&gt; Limit: 10 row(s)  (actual time=2.75..2.75 rows=10 loops=1)
+        -&gt; Sort: revenue DESC, limit input to 10 row(s) per chunk  (actual time=2.75..2.75 rows=10 loops=1)
+            -&gt; Table scan on &lt;temporary&gt;  (actual time=2.66..2.69 rows=391 loops=1)
+                -&gt; Aggregate using temporary table  (actual time=2.66..2.66 rows=391 loops=1)
+                    -&gt; Filter: ((orders.order_status = &#x27;DELIVERED&#x27;) and (orders.order_date between &#x27;2026-09-01 00:00:00&#x27; and &#x27;2026-11-30 23:59:59&#x27;))  (cost=460 rows=2272) (actual time=0.036..1.84 rows=2272 loops=1)
+                        -&gt; Covering index range scan on ORDERS using idx_orders_status_date_rest_amt over (order_status = &#x27;DELIVERED&#x27; AND &#x27;2026-09-01 00:00:00&#x27; &lt;= order_date &lt;= &#x27;2026-11-30 23:59:59&#x27;)  (cost=460 rows=2272) (actual time=0.0336..0.691 rows=2272 loops=1)
+
+=== MONGODB 9.0 EXECUTIONSTATS &amp; 25-RUN MEDIAN BENCHMARK (COLLSCAN vs IXSCAN) ===
+
+[M1] Lookup by food_item_id  --&gt;  Speedup: 5.98x
+  BEFORE: stage=COLLSCAN, docsExamined=4000, keysExamined=0, median=1.555 ms
+  AFTER : stage=EXPRESS_IXSCAN, docsExamined=1, keysExamined=1, median=0.26 ms
+
+[M2] Restaurant + Calories &lt;= 550  --&gt;  Speedup: 4.63x
+  BEFORE: stage=COLLSCAN, docsExamined=4000, keysExamined=0, median=1.645 ms
+  AFTER : stage=IXSCAN, docsExamined=5, keysExamined=5, median=0.355 ms
+
+[M3] Dietary Tag (keto) + Spice (hot)  --&gt;  Speedup: 3.3x
+  BEFORE: stage=COLLSCAN, docsExamined=4000, keysExamined=0, median=2.917 ms
+  AFTER : stage=IXSCAN, docsExamined=80, keysExamined=80, median=0.885 ms</pre>
+</body>
+</html>

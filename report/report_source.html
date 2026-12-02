@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Online Food Ordering System — ADBMS Capstone Project Report</title>
+<style>
+  @page {
+    size: A4;
+    margin: 18mm 16mm 18mm 16mm;
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 8.5pt;
+      color: #64748b;
+    }
+    @bottom-left {
+      content: "ADBMS Capstone Project — Online Food Ordering System (Hybrid MySQL + MongoDB)";
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 8.5pt;
+      color: #64748b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    font-size: 10pt;
+    line-height: 1.5;
+    color: #0f172a;
+    background: #ffffff;
+    margin: 0;
+    padding: 0;
+  }
+  .cover {
+    padding: 36px 0 24px;
+    border-bottom: 2.5px solid #1e3a8a;
+    margin-bottom: 20px;
+  }
+  .cover .kicker {
+    font-size: 9.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #2563eb;
+    margin-bottom: 8px;
+  }
+  .cover h1 {
+    font-size: 23pt;
+    font-weight: 800;
+    line-height: 1.18;
+    color: #0f172a;
+    margin: 0 0 10px;
+  }
+  .cover .subtitle {
+    font-size: 11.5pt;
+    color: #475569;
+    margin: 0 0 18px;
+  }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .meta-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 8px 10px;
+  }
+  .meta-box .ml { font-size: 7.5pt; text-transform: uppercase; color: #64748b; font-weight: 700; }
+  .meta-box .mv { font-size: 10.5pt; font-weight: 700; color: #0f172a; margin-top: 2px; }
+
+  h2 {
+    font-size: 13.5pt;
+    font-weight: 700;
+    color: #1e3a8a;
+    border-bottom: 1.5px solid #cbd5e1;
+    padding-bottom: 4px;
+    margin: 20px 0 10px;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 11pt;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 14px 0 6px;
+    page-break-after: avoid;
+  }
+  p { margin: 0 0 8px; text-align: justify; }
+  ul, ol { margin: 4px 0 10px 18px; padding: 0; }
+  li { margin-bottom: 4px; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.8pt;
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+    color: #0f172a;
+  }
+  pre.code {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8pt;
+    line-height: 1.38;
+    white-space: pre-wrap;
+    margin: 6px 0 10px;
+    page-break-inside: avoid;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 12px;
+    font-size: 8.6pt;
+    page-break-inside: avoid;
+  }
+  th {
+    background: #1e3a8a;
+    color: #ffffff;
+    text-align: left;
+    padding: 6px 7px;
+    font-weight: 600;
+    font-size: 8.2pt;
+  }
+  th code {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+  }
+  td {
+    padding: 5px 7px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* STRICT FRAMELESS SCREENSHOT STYLING: No borders, no shadows, no cards, no padding */
+  .figure {
+    margin: 10px 0 14px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    page-break-inside: avoid;
+    text-align: center;
+  }
+  .figure img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 185mm;
+    height: auto;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+    background: transparent !important;
+  }
+  .caption {
+    margin-top: 5px;
+    font-size: 8.5pt;
+    color: #475569;
+    text-align: center;
+    font-style: italic;
+  }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+  <!-- COVER / EXECUTIVE HEADER -->
+  <div class="cover">
+    <div class="kicker">Advanced Database Management Systems (ADBMS) — Capstone Project Report</div>
+    <h1>Online Food Ordering System:<br/>Hybrid Relational (MySQL 8.0) &amp; NoSQL (MongoDB 9.0) Architecture</h1>
+    <p class="subtitle">
+      End-to-end 3NF transactional schema design, semi-structured menu document modeling, analytical SQL views &amp; window functions,
+      B-Tree / FULLTEXT / Covering index optimization, and a live cross-database operations dashboard.
+    </p>
+    <div class="meta-grid">
+      <div class="meta-box"><div class="ml">Relational Engine</div><div class="mv">MySQL 8.0.46 (8 Tables)</div></div>
+      <div class="meta-box"><div class="ml">NoSQL Engine</div><div class="mv">MongoDB 9.0.8 (4,000 Docs)</div></div>
+      <div class="meta-box"><div class="ml">Verified Dataset</div><div class="mv">68,201 SQL Rows</div></div>
+      <div class="meta-box"><div class="ml">Gross Revenue</div><div class="mv">$569,458.29</div></div>
+    </div>
+  </div>
+
+  <!-- 1. PROBLEM STATEMENT & OBJECTIVES -->
+  <h2>1. Problem Statement &amp; Project Objectives</h2>
+  <p>
+    Modern online food delivery marketplaces must balance two conflicting data management requirements. Core transactional
+    workflows—customer registration, restaurant onboarding, multi-item order placement, payment settlement, and delivery
+    partner tracking—require strict ACID guarantees, referential integrity, and Third Normal Form (3NF) consistency.
+    Conversely, rich dish metadata—varying ingredient lists, allergen disclosures, dietary classifications, nutritional macros,
+    and nested customization add-on groups—changes frequently across cuisines and is ill-suited to rigid relational columns or
+    sparse Entity-Attribute-Value (EAV) tables.
+  </p>
+  <p>
+    This capstone designs, seeds, benchmarks, and visualizes a complete <strong>Hybrid Online Food Ordering System</strong> combining
+    <strong>MySQL 8.0</strong> for transactional integrity and <strong>MongoDB 9.0</strong> for flexible semi-structured menu enrichment.
+  </p>
+  <ul>
+    <li><strong>Restaurant &amp; Menu Management:</strong> Normalized catalog across 400 restaurants, 12 categories, and 4,000 dishes linked 1:1 with MongoDB <code>menu_details</code> documents.</li>
+    <li><strong>Customer, Order, Payment &amp; Delivery Lifecycle:</strong> 1,000 customer profiles, 12,000 multi-item orders (26,789 line items), 12,000 payment records, and 12,000 delivery tracking logs.</li>
+    <li><strong>Analytical SQL &amp; NoSQL Pipelines:</strong> Multi-table JOIN order histories, views, CTEs, window rankings (<code>RANK()</code> / <code>DENSE_RANK()</code>), and MongoDB aggregation pipelines.</li>
+    <li><strong>Verified Indexing Optimization:</strong> Empirical before-vs-after benchmarks using MySQL <code>EXPLAIN ANALYZE</code> and MongoDB <code>explain("executionStats")</code>.</li>
+  </ul>
+
+  <!-- 2. SYSTEM ARCHITECTURE & HYBRID RATIONALE -->
+  <h2>2. System Architecture &amp; Hybrid Database Rationale</h2>
+  <p>
+    The platform adopts a polyglot persistence architecture where each engine handles the workload aligned with its strengths,
+    synchronized through deterministic shared identifiers (<code>food_item_id</code> and <code>restaurant_id</code>) and unified at the
+    application layer by a Python Flask service.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Architectural Layer</th>
+        <th>Database / Technology</th>
+        <th>Entities / Collections Managed</th>
+        <th>Design Rationale</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Transactional Core (OLTP &amp; Reporting)</strong></td>
+        <td>MySQL 8.0.46 (InnoDB, 3NF)</td>
+        <td><code>CUSTOMER</code>, <code>RESTAURANT</code>, <code>CATEGORY</code>, <code>FOOD_ITEM</code>, <code>ORDERS</code>, <code>ORDER_ITEM</code>, <code>PAYMENT</code>, <code>DELIVERY</code></td>
+        <td>Enforces ACID transactions, PK/FK cascades, <code>CHECK</code> constraints, exact decimal currency math, and SQL window analytics.</td>
+      </tr>
+      <tr>
+        <td><strong>Semi-Structured Catalog (NoSQL)</strong></td>
+        <td>MongoDB 9.0.8 (<code>food_ordering_nosql</code>)</td>
+        <td><code>menu_details</code> (4,000 rich dish documents)</td>
+        <td>Stores variable-shape arrays (<code>ingredients</code>, <code>allergens</code>, <code>dietary_tags</code>), nested <code>nutrition</code> sub-documents, and cuisine-specific fields without schema migrations.</td>
+      </tr>
+      <tr>
+        <td><strong>Application &amp; Dashboard Tier</strong></td>
+        <td>Flask + PyMySQL + PyMongo</td>
+        <td>REST APIs (<code>/api/overview</code>, <code>/api/search</code>, <code>/api/recent-orders</code>)</td>
+        <td>Executes cross-DB search (MongoDB allergen/dietary pre-filter + indexed MySQL catalog lookup) and live sales reporting.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 3. ER DIAGRAM & RELATIONAL SCHEMA -->
+  <h2>3. ER Diagram &amp; Relational Table Design (3NF)</h2>
+  <p>
+    All eight relational tables satisfy Third Normal Form (3NF): every non-key attribute depends solely on the primary key,
+    historical order prices are preserved via <code>ORDER_ITEM.unit_price</code> (preventing update anomalies when menu prices change),
+    and 1:1 <code>PAYMENT</code> and <code>DELIVERY</code> records link uniquely to <code>ORDERS(order_id)</code>.
+  </p>
+
+  <div class="figure">
+    <img src="file:///C:/Users/Paras/.gemini/antigravity/scratch/online-food-ordering-adbms/diagrams/er_diagram.png" alt="Entity-Relationship Diagram" />
+    <div class="caption">Figure 1: Complete 3NF Entity-Relationship Diagram (8 MySQL tables) with hybrid dashed reference to MongoDB menu_details.</div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Table Name</th>
+        <th>Primary Key &amp; Constraints</th>
+        <th>Foreign Keys</th>
+        <th class="num">Verified Rows</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td><code>CUSTOMER</code></td><td><code>customer_id</code>; <code>UNIQUE(email, phone)</code>, <code>CHECK(is_active IN (0,1))</code></td><td>—</td><td class="num">1,000</td></tr>
+      <tr><td>2</td><td><code>RESTAURANT</code></td><td><code>restaurant_id</code>; <code>CHECK(rating BETWEEN 1 AND 5)</code>, <code>CHECK(avg_prep_mins BETWEEN 5 AND 120)</code></td><td>—</td><td class="num">400</td></tr>
+      <tr><td>3</td><td><code>CATEGORY</code></td><td><code>category_id</code>; <code>UNIQUE(category_name)</code></td><td>—</td><td class="num">12</td></tr>
+      <tr><td>4</td><td><code>FOOD_ITEM</code></td><td><code>food_item_id</code>; <code>CHECK(price &gt; 0)</code>, <code>is_veg</code>, <code>is_available</code></td><td><code>restaurant_id</code>, <code>category_id</code></td><td class="num">4,000</td></tr>
+      <tr><td>5</td><td><code>ORDERS</code></td><td><code>order_id</code>; <code>ENUM</code> status, <code>CHECK</code> non-negative amounts</td><td><code>customer_id</code>, <code>restaurant_id</code></td><td class="num">12,000</td></tr>
+      <tr><td>6</td><td><code>ORDER_ITEM</code></td><td><code>order_item_id</code>; <code>UNIQUE(order_id, food_item_id)</code>, <code>CHECK(quantity &gt; 0)</code></td><td><code>order_id</code>, <code>food_item_id</code></td><td class="num">26,789</td></tr>
+      <tr><td>7</td><td><code>PAYMENT</code></td><td><code>payment_id</code>; <code>UNIQUE(order_id, transaction_ref)</code>, <code>ENUM</code> method/status</td><td><code>order_id</code> (1:1)</td><td class="num">12,000</td></tr>
+      <tr><td>8</td><td><code>DELIVERY</code></td><td><code>delivery_id</code>; <code>UNIQUE(order_id)</code>, <code>CHECK(distance_km &gt; 0)</code></td><td><code>order_id</code> (1:1)</td><td class="num">12,000</td></tr>
+    </tbody>
+  </table>
+
+  <div class="figure">
+    <img src="file:///C:/Users/Paras/.gemini/antigravity/scratch/online-food-ordering-adbms/screenshots/01_db_tables_sample_records.png" alt="MySQL Tables and Sample Records" />
+    <div class="caption">Figure 2: Live MySQL 8.0 verification of all 8 tables, row counts (68,201 total relational rows), and sample records.</div>
+  </div>
+
+  <!-- 4. SQL IMPLEMENTATION & QUERIES -->
+  <div class="page-break"></div>
+  <h2>4. SQL Implementation, Sample Queries &amp; Analytical Reports</h2>
+  <p>
+    Core SQL operations in <code>sql/queries.sql</code> implement 6-table order tracking <code>JOIN</code>s, a reusable sales summary view
+    (<code>v_restaurant_sales_summary</code>), CTEs with <code>DENSE_RANK()</code> for per-restaurant top-selling dishes, and rolling cumulative
+    monthly revenue via window aggregation. Across 12,000 orders, the platform recorded <strong>9,342 delivered orders (77.8%)</strong>,
+    gross non-cancelled revenue of <strong>$569,458.29</strong>, and an average order value of <strong>$49.42</strong>.
+  </p>
+
+  <pre class="code">-- Reusable View + Window Ranking for Restaurant-Wise Sales Summary (sql/queries.sql)
+CREATE OR REPLACE VIEW v_restaurant_sales_summary AS
+SELECT r.restaurant_id, r.restaurant_name, r.cuisine_type, r.city, r.rating,
+       COUNT(DISTINCT o.order_id) AS total_orders,
+       SUM(CASE WHEN o.order_status = 'DELIVERED' THEN 1 ELSE 0 END) AS delivered_orders,
+       SUM(CASE WHEN o.order_status = 'CANCELLED' THEN 1 ELSE 0 END) AS cancelled_orders,
+       COALESCE(ROUND(SUM(CASE WHEN o.order_status &lt;&gt; 'CANCELLED' THEN o.total_amount ELSE 0 END), 2), 0.00) AS gross_revenue,
+       COALESCE(ROUND(AVG(CASE WHEN o.order_status &lt;&gt; 'CANCELLED' THEN o.total_amount END), 2), 0.00) AS avg_order_value
+FROM RESTAURANT r LEFT JOIN ORDERS o ON r.restaurant_id = o.restaurant_id
+GROUP BY r.restaurant_id, r.restaurant_name, r.cuisine_type, r.city, r.rating;</pre>
+
+  <div class="figure">
+    <img src="file:///C:/Users/Paras/.gemini/antigravity/scratch/online-food-ordering-adbms/screenshots/03_sql_queries_sales_report.png" alt="SQL Queries and Sales Report Output" />
+    <div class="caption">Figure 3: Live MySQL 8.0 output of 6-table JOIN order history, Restaurant-Wise Sales Report (View + RANK), and Top-Selling Dishes (CTE + DENSE_RANK).</div>
+  </div>
+
+  <h3>Payment Method Settlement &amp; Monthly Revenue Breakdown</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Payment Method</th>
+        <th class="num">Transactions</th>
+        <th class="num">Completed</th>
+        <th class="num">Refunded</th>
+        <th class="num">Settled Volume ($)</th>
+      </tr>
+    </thead>
+    <tbody><tr>
+          <td><strong>CARD</strong></td>
+          <td class="num">5,599</td>
+          <td class="num">5,377</td>
+          <td class="num">115</td>
+          <td class="num"><strong>$264,012.88</strong></td>
+        </tr>
+<tr>
+          <td><strong>UPI</strong></td>
+          <td class="num">3,109</td>
+          <td class="num">2,973</td>
+          <td class="num">71</td>
+          <td class="num"><strong>$148,502.85</strong></td>
+        </tr>
+<tr>
+          <td><strong>WALLET</strong></td>
+          <td class="num">1,648</td>
+          <td class="num">1,594</td>
+          <td class="num">28</td>
+          <td class="num"><strong>$78,632.38</strong></td>
+        </tr>
+<tr>
+          <td><strong>NET_BANKING</strong></td>
+          <td class="num">937</td>
+          <td class="num">896</td>
+          <td class="num">18</td>
+          <td class="num"><strong>$43,776.58</strong></td>
+        </tr>
+<tr>
+          <td><strong>COD</strong></td>
+          <td class="num">707</td>
+          <td class="num">668</td>
+          <td class="num">11</td>
+          <td class="num"><strong>$33,524.52</strong></td>
+        </tr></tbody>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Month</th>
+        <th class="num">Non-Cancelled Orders</th>
+        <th class="num">Monthly Revenue ($)</th>
+        <th class="num">Average Ticket ($)</th>
+      </tr>
+    </thead>
+    <tbody><tr>
+          <td>2025-12</td>
+          <td class="num">968</td>
+          <td class="num"><strong>$47,574.29</strong></td>
+          <td class="num">$49.15</td>
+        </tr>
+<tr>
+          <td>2026-01</td>
+          <td class="num">969</td>
+          <td class="num"><strong>$47,399.58</strong></td>
+          <td class="num">$48.92</td>
+        </tr>
+<tr>
+          <td>2026-02</td>
+          <td class="num">875</td>
+          <td class="num"><strong>$44,583.20</strong></td>
+          <td class="num">$50.95</td>
+        </tr>
+<tr>
+          <td>2026-03</td>
+          <td class="num">942</td>
+          <td class="num"><strong>$46,583.58</strong></td>
+          <td class="num">$49.45</td>
+        </tr>
+<tr>
+          <td>2026-04</td>
+          <td class="num">983</td>
+          <td class="num"><strong>$49,065.58</strong></td>
+          <td class="num">$49.91</td>
+        </tr>
+<tr>
+          <td>2026-05</td>
+          <td class="num">1,034</td>
+          <td class="num"><strong>$49,687.14</strong></td>
+          <td class="num">$48.05</td>
+        </tr>
+<tr>
+          <td>2026-06</td>
+          <td class="num">954</td>
+          <td class="num"><strong>$47,310.56</strong></td>
+          <td class="num">$49.59</td>
+        </tr>
+<tr>
+          <td>2026-07</td>
+          <td class="num">986</td>
+          <td class="num"><strong>$48,601.16</strong></td>
+          <td class="num">$49.29</td>
+        </tr>
+<tr>
+          <td>2026-08</td>
+          <td class="num">1,008</td>
+          <td class="num"><strong>$49,042.66</strong></td>
+          <td class="num">$48.65</td>
+        </tr>
+<tr>
+          <td>2026-09</td>
+          <td class="num">898</td>
+          <td class="num"><strong>$44,698.49</strong></td>
+          <td class="num">$49.78</td>
+        </tr>
+<tr>
+          <td>2026-10</td>
+          <td class="num">958</td>
+          <td class="num"><strong>$47,145.98</strong></td>
+          <td class="num">$49.21</td>
+        </tr>
+<tr>
+          <td>2026-11</td>
+          <td class="num">948</td>
+          <td class="num"><strong>$47,766.07</strong></td>
+          <td class="num">$50.39</td>
+        </tr></tbody>
+  </table>
+
+  <!-- 5. MONGODB IMPLEMENTATION -->
+  <h2>5. MongoDB Implementation (Semi-Structured Menu Details)</h2>
+  <p>
+    Every relational record in <code>FOOD_ITEM</code> (4,000 items) is paired with a rich document in <code>food_ordering_nosql.menu_details</code>
+    seeded via batched <code>insertMany()</code> in <code>mongodb/seed_menu_details.js</code>. Unlike flat SQL columns, documents store arrays
+    (<code>ingredients</code>, <code>allergens</code>, <code>dietary_tags</code>), nested objects (<code>nutrition</code>), nested customization option groups
+    with surcharges (<code>customizations</code>), and optional cuisine-specific fields (<code>baking_method</code>, <code>grill_style</code>, <code>seasonal_badge</code>).
+  </p>
+
+  <div class="figure">
+    <img src="file:///C:/Users/Paras/.gemini/antigravity/scratch/online-food-ordering-adbms/screenshots/04_mongodb_menu_details.png" alt="MongoDB Document, Find, UpdateOne, and Aggregate Output" />
+    <div class="caption">Figure 4: Live mongosh execution showing a semi-structured menu_details document, allergen/dietary find(), updateOne(), and two aggregate() pipelines.</div>
+  </div>
+
+  <h3>MongoDB Aggregation Summary: Dietary Tags Across 4,000 Menu Documents</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Dietary Tag (<code>$unwind</code>)</th>
+        <th class="num">Dish Count</th>
+        <th class="num">Average Calories</th>
+      </tr>
+    </thead>
+    <tbody><tr>
+          <td><code>gluten-free</code></td>
+          <td class="num">2,000</td>
+          <td class="num">485.3 kcal</td>
+        </tr>
+<tr>
+          <td><code>high-protein</code></td>
+          <td class="num">1,440</td>
+          <td class="num">552.6 kcal</td>
+        </tr>
+<tr>
+          <td><code>vegan</code></td>
+          <td class="num">1,120</td>
+          <td class="num">490.6 kcal</td>
+        </tr>
+<tr>
+          <td><code>vegetarian</code></td>
+          <td class="num">1,080</td>
+          <td class="num">450.2 kcal</td>
+        </tr>
+<tr>
+          <td><code>keto</code></td>
+          <td class="num">280</td>
+          <td class="num">580.4 kcal</td>
+        </tr>
+<tr>
+          <td><code>halal</code></td>
+          <td class="num">280</td>
+          <td class="num">582.5 kcal</td>
+        </tr>
+<tr>
+          <td><code>chef-curated</code></td>
+          <td class="num">1</td>
+          <td class="num">696.0 kcal</td>
+        </tr></tbody>
+  </table>
+
+  <!-- 6. INDEXING & QUERY OPTIMIZATION -->
+  <h2>6. Indexing &amp; Query Optimization (Before vs. After Benchmark)</h2>
+  <p>
+    To measure real optimization gains on 68,201 SQL rows and 4,000 MongoDB documents, we executed four representative MySQL
+    search/aggregation queries and three MongoDB lookups <strong>before</strong> adding secondary indexes (25-run warm median +
+    <code>EXPLAIN ANALYZE</code> / <code>explain("executionStats")</code>), then created composite B-Tree, <code>FULLTEXT</code>, covering, and
+    MongoDB multikey/compound indexes and re-measured the exact same workloads.
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>MySQL 8.0 Query Workload</th>
+        <th>Before Plan</th>
+        <th>After Plan</th>
+        <th class="num">Before</th>
+        <th class="num">After</th>
+        <th class="num">Optimizer Cost</th>
+        <th class="num">Speedup</th>
+      </tr>
+    </thead>
+    <tbody><tr>
+          <td><strong>B1</strong></td>
+          <td>Restaurant City + Cuisine + Rating</td>
+          <td><code>Table/Index Scan</code></td>
+          <td><code>B-Tree / FULLTEXT / Covering</code></td>
+          <td class="num">0.384 ms</td>
+          <td class="num">0.255 ms</td>
+          <td class="num">42.25 &rarr; 0.71</td>
+          <td class="num"><strong>1.51x</strong></td>
+        </tr>
+<tr>
+          <td><strong>B2</strong></td>
+          <td>Veg Food Items Price Filter (Top 25)</td>
+          <td><code>Table/Index Scan</code></td>
+          <td><code>B-Tree / FULLTEXT / Covering</code></td>
+          <td class="num">1.652 ms</td>
+          <td class="num">0.368 ms</td>
+          <td class="num">502.21 &rarr; 320.98</td>
+          <td class="num"><strong>4.49x</strong></td>
+        </tr>
+<tr>
+          <td><strong>B3</strong></td>
+          <td>Food Keyword Search (&#x27;Truffle&#x27;)</td>
+          <td><code>Table/Index Scan</code></td>
+          <td><code>B-Tree / FULLTEXT / Covering</code></td>
+          <td class="num">4.200 ms</td>
+          <td class="num">1.015 ms</td>
+          <td class="num">582.22 &rarr; 1.08</td>
+          <td class="num"><strong>4.14x</strong></td>
+        </tr>
+<tr>
+          <td><strong>B4</strong></td>
+          <td>Q4 Delivered Orders Revenue Aggregation</td>
+          <td><code>Table/Index Scan</code></td>
+          <td><code>B-Tree / FULLTEXT / Covering</code></td>
+          <td class="num">13.848 ms</td>
+          <td class="num">2.950 ms</td>
+          <td class="num">1229.95 &rarr; 460.42</td>
+          <td class="num"><strong>4.69x</strong></td>
+        </tr></tbody>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>MongoDB 9.0 Query Workload</th>
+        <th>Before Plan (Docs)</th>
+        <th>After Plan (Docs)</th>
+        <th class="num">Before</th>
+        <th class="num">After</th>
+        <th class="num">Speedup</th>
+      </tr>
+    </thead>
+    <tbody><tr>
+          <td><strong>M1</strong></td>
+          <td>Lookup by food_item_id</td>
+          <td><code>COLLSCAN</code> (4,000 docs)</td>
+          <td><code>EXPRESS_IXSCAN</code> (1 docs)</td>
+          <td class="num">1.555 ms</td>
+          <td class="num">0.260 ms</td>
+          <td class="num"><strong>5.98x</strong></td>
+        </tr>
+<tr>
+          <td><strong>M2</strong></td>
+          <td>Restaurant + Calories &lt;= 550</td>
+          <td><code>COLLSCAN</code> (4,000 docs)</td>
+          <td><code>IXSCAN</code> (5 docs)</td>
+          <td class="num">1.645 ms</td>
+          <td class="num">0.355 ms</td>
+          <td class="num"><strong>4.63x</strong></td>
+        </tr>
+<tr>
+          <td><strong>M3</strong></td>
+          <td>Dietary Tag (keto) + Spice (hot)</td>
+          <td><code>COLLSCAN</code> (4,000 docs)</td>
+          <td><code>IXSCAN</code> (80 docs)</td>
+          <td class="num">2.917 ms</td>
+          <td class="num">0.885 ms</td>
+          <td class="num"><strong>3.3x</strong></td>
+        </tr></tbody>
+  </table>
+
+  <div class="figure">
+    <img src="file:///C:/Users/Paras/.gemini/antigravity/scratch/online-food-ordering-adbms/diagrams/index_benchmark_chart.png" alt="Index Performance Comparison Chart" />
+    <div class="caption">Figure 5: Before-vs-After median query execution latency across MySQL 8.0 (left) and MongoDB 9.0 (right).</div>
+  </div>
+
+  <div class="figure">
+    <img src="file:///C:/Users/Paras/.gemini/antigravity/scratch/online-food-ordering-adbms/screenshots/05_index_benchmark_explain.png" alt="EXPLAIN ANALYZE and executionStats Output" />
+    <div class="caption">Figure 6: Verbatim MySQL 8.0 EXPLAIN ANALYZE plans and MongoDB executionStats showing transition from full scans to indexed scans.</div>
+  </div>
+
+  <!-- 7. RESTAURANT-WISE SALES REPORT & LIVE DASHBOARD -->
+  <div class="page-break"></div>
+  <h2>7. Restaurant-Wise Sales Report &amp; Live Operations Dashboard</h2>
+  <p>
+    The live Flask dashboard (<code>app/server.py</code>) queries MySQL 8.0 and MongoDB 9.0 in real time to present executive KPIs,
+    ranked restaurant-wise revenue performance, monthly revenue trends, order fulfillment &amp; dietary distributions, and
+    hybrid cross-database menu search.
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Rank</th>
+        <th>Restaurant Name</th>
+        <th>Cuisine</th>
+        <th>City</th>
+        <th class="num">Rating</th>
+        <th class="num">Orders</th>
+        <th class="num">Delivered</th>
+        <th class="num">Gross Revenue</th>
+        <th class="num">Avg Order Value</th>
+      </tr>
+    </thead>
+    <tbody><tr>
+          <td><strong>#1</strong></td>
+          <td>Iron Skillet Burger Co.</td>
+          <td>American</td>
+          <td>Chicago</td>
+          <td class="num">4.65</td>
+          <td class="num">171</td>
+          <td class="num">135</td>
+          <td class="num"><strong>$8,396.68</strong></td>
+          <td class="num">$51.20</td>
+        </tr>
+<tr>
+          <td><strong>#2</strong></td>
+          <td>Harborfront Brasserie</td>
+          <td>Continental</td>
+          <td>Seattle</td>
+          <td class="num">4.67</td>
+          <td class="num">169</td>
+          <td class="num">122</td>
+          <td class="num"><strong>$8,280.04</strong></td>
+          <td class="num">$52.41</td>
+        </tr>
+<tr>
+          <td><strong>#3</strong></td>
+          <td>Bangkok Basil Bistro</td>
+          <td>Thai</td>
+          <td>Austin</td>
+          <td class="num">4.75</td>
+          <td class="num">166</td>
+          <td class="num">133</td>
+          <td class="num"><strong>$7,993.69</strong></td>
+          <td class="num">$50.27</td>
+        </tr>
+<tr>
+          <td><strong>#4</strong></td>
+          <td>Bistro Belle Vue</td>
+          <td>Continental</td>
+          <td>Chicago</td>
+          <td class="num">4.62</td>
+          <td class="num">149</td>
+          <td class="num">116</td>
+          <td class="num"><strong>$7,605.03</strong></td>
+          <td class="num">$55.11</td>
+        </tr>
+<tr>
+          <td><strong>#5</strong></td>
+          <td>Verde Agave Grill</td>
+          <td>Mexican</td>
+          <td>Denver</td>
+          <td class="num">4.68</td>
+          <td class="num">160</td>
+          <td class="num">127</td>
+          <td class="num"><strong>$7,421.18</strong></td>
+          <td class="num">$47.27</td>
+        </tr>
+<tr>
+          <td><strong>#6</strong></td>
+          <td>Seoul Fire BBQ</td>
+          <td>Korean</td>
+          <td>San Francisco</td>
+          <td class="num">4.84</td>
+          <td class="num">161</td>
+          <td class="num">124</td>
+          <td class="num"><strong>$7,398.64</strong></td>
+          <td class="num">$48.36</td>
+        </tr>
+<tr>
+          <td><strong>#7</strong></td>
+          <td>Roma Mia Osteria</td>
+          <td>Italian</td>
+          <td>Boston</td>
+          <td class="num">4.71</td>
+          <td class="num">165</td>
+          <td class="num">129</td>
+          <td class="num"><strong>$7,198.07</strong></td>
+          <td class="num">$46.14</td>
+        </tr>
+<tr>
+          <td><strong>#8</strong></td>
+          <td>Bombay Spice Pavilion</td>
+          <td>Indian</td>
+          <td>San Francisco</td>
+          <td class="num">4.74</td>
+          <td class="num">145</td>
+          <td class="num">113</td>
+          <td class="num"><strong>$7,193.57</strong></td>
+          <td class="num">$52.13</td>
+        </tr>
+<tr>
+          <td><strong>#9</strong></td>
+          <td>Sakura Umami House</td>
+          <td>Japanese</td>
+          <td>San Francisco</td>
+          <td class="num">4.88</td>
+          <td class="num">159</td>
+          <td class="num">118</td>
+          <td class="num"><strong>$7,047.59</strong></td>
+          <td class="num">$46.37</td>
+        </tr>
+<tr>
+          <td><strong>#10</strong></td>
+          <td>Saffron &amp; Ember Kitchen</td>
+          <td>Indian</td>
+          <td>New York</td>
+          <td class="num">4.85</td>
+          <td class="num">142</td>
+          <td class="num">113</td>
+          <td class="num"><strong>$6,976.87</strong></td>
+          <td class="num">$51.68</td>
+        </tr></tbody>
+  </table>
+
+  <div class="figure">
+    <img src="file:///C:/Users/Paras/.gemini/antigravity/scratch/online-food-ordering-adbms/screenshots/06_dashboard_overview_sales.png" alt="Live Dashboard Overview and Restaurant Sales Report" />
+    <div class="caption">Figure 7: Live Hybrid ADBMS Dashboard showing KPIs, Top 10 Restaurants revenue bar chart, Monthly Revenue Trend, and Restaurant-Wise Sales table.</div>
+  </div>
+
+  <div class="figure">
+    <img src="file:///C:/Users/Paras/.gemini/antigravity/scratch/online-food-ordering-adbms/screenshots/07_dashboard_hybrid_search.png" alt="Live Dashboard Hybrid Search Explorer" />
+    <div class="caption">Figure 8: Live Hybrid Search Explorer combining MySQL FULLTEXT/B-Tree filtering with MongoDB nutrition, allergen, and customization metadata.</div>
+  </div>
+
+  <!-- 8. TESTING, VERIFICATION & CONCLUSION -->
+  <h2>8. End-to-End Verification &amp; Conclusion</h2>
+  <p>
+    Every artifact in the project repository was executed and verified directly against live MySQL 8.0.46 and MongoDB 9.0.8 instances:
+  </p>
+  <ul>
+    <li><strong>Schema &amp; Data Integrity:</strong> <code>sql/schema.sql</code> and <code>sql/seed.sql</code> executed cleanly with zero constraint violations, populating 68,201 rows across all 8 normalized tables; <code>mongodb/seed_menu_details.js</code> inserted 4,000 linked documents via <code>insertMany()</code>.</li>
+    <li><strong>Analytical Queries &amp; Aggregations:</strong> <code>sql/queries.sql</code> and <code>mongodb/queries_aggregations.js</code> verified multi-table JOINs, views, CTEs, window rankings, <code>find()</code>, <code>updateOne()</code>, and <code>aggregate()</code> pipelines.</li>
+    <li><strong>Index Optimization Gains:</strong> MySQL secondary/covering/FULLTEXT indexes achieved up to <strong>4.69x</strong> E2E speedup (and <strong>22x</strong> server-side scan reduction on B1: 0.306 ms &rarr; 0.014 ms), while MongoDB indexes cut examined documents from 4,000 down to 1–80 (up to <strong>5.98x</strong> speedup).</li>
+    <li><strong>Conclusion:</strong> Combining a 3NF relational backbone with a schema-flexible document store delivers strict transactional reliability for orders, payments, and deliveries alongside rapid catalog agility and sub-millisecond indexed search.</li>
+  </ul>
+
+</body>
+</html>

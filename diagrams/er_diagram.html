@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1520px;
+    height: 980px;
+    background: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 24px 28px;
+    color: #0f172a;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+  .header h1 { font-size: 20px; font-weight: 700; color: #0f172a; }
+  .header span { font-size: 12.5px; color: #475569; font-weight: 600; }
+  .canvas {
+    position: relative;
+    width: 1464px;
+    height: 878px;
+    background: #fcfdff;
+    border: 1px solid #e2e8f0;
+  }
+  svg.links {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .entity {
+    position: absolute;
+    background: #ffffff;
+    border: 1.8px solid #1e3a8a;
+    border-radius: 6px;
+    width: 270px;
+    overflow: hidden;
+  }
+  .entity.nosql {
+    border-color: #065f46;
+    border-style: dashed;
+    width: 315px;
+  }
+  .ent-head {
+    background: #1e3a8a;
+    color: #ffffff;
+    padding: 6px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .entity.nosql .ent-head {
+    background: #047857;
+  }
+  .ent-head .sub { font-size: 10px; opacity: 0.85; font-weight: 500; }
+  .ent-body { padding: 5px 0; font-size: 11px; }
+  .attr {
+    display: flex;
+    justify-content: space-between;
+    padding: 2.5px 10px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .attr:last-child { border-bottom: none; }
+  .attr .left { display: flex; align-items: center; gap: 5px; font-weight: 500; }
+  .attr .type { color: #64748b; font-size: 10px; font-family: Consolas, monospace; }
+  .kbadge {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 3px;
+    color: #fff;
+  }
+  .pk { background: #d97706; }
+  .fk { background: #2563eb; }
+  .uk { background: #7c3aed; }
+  .doc { background: #059669; }
+  .legend {
+    position: absolute;
+    bottom: 14px;
+    left: 20px;
+    display: flex;
+    gap: 18px;
+    font-size: 11.5px;
+    color: #334155;
+    background: #f8fafc;
+    padding: 7px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>Entity-Relationship (ER) Diagram — Online Food Ordering System (Hybrid 3NF SQL + MongoDB)</h1>
+    <span>MySQL 8.0 (food_ordering_db: 8 Relational Tables) &harr; MongoDB 9.0 (food_ordering_nosql.menu_details)</span>
+  </div>
+  <div class="canvas">
+    <svg class="links" viewBox="0 0 1464 878">
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="#334155" />
+        </marker>
+        <marker id="arrow-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="#047857" />
+        </marker>
+      </defs>
+
+      <!-- CUSTOMER (x=28..298, y=24..284) to ORDERS (x=405..675, y=24..314) : 1:N -->
+      <path d="M 298 130 L 405 130" stroke="#334155" stroke-width="2" fill="none" marker-end="url(#arrow)" />
+      <text x="312" y="122" font-size="11" font-weight="700" fill="#1e293b">1</text>
+      <text x="380" y="122" font-size="11" font-weight="700" fill="#1e293b">N</text>
+      <text x="328" y="146" font-size="10.5" fill="#475569">places</text>
+
+      <!-- RESTAURANT (x=28..298, y=350..625) to ORDERS (x=405..675, y=24..314) : 1:N -->
+      <path d="M 298 415 L 355 415 L 355 235 L 405 235" stroke="#334155" stroke-width="2" fill="none" marker-end="url(#arrow)" />
+      <text x="308" y="407" font-size="11" font-weight="700" fill="#1e293b">1</text>
+      <text x="384" y="227" font-size="11" font-weight="700" fill="#1e293b">N</text>
+      <text x="310" y="325" font-size="10.5" fill="#475569">receives</text>
+
+      <!-- RESTAURANT (x=28..298, y=350..625) to FOOD_ITEM (x=405..675, y=545..805) : 1:N -->
+      <path d="M 298 565 L 405 565" stroke="#334155" stroke-width="2" fill="none" marker-end="url(#arrow)" />
+      <text x="308" y="557" font-size="11" font-weight="700" fill="#1e293b">1</text>
+      <text x="384" y="557" font-size="11" font-weight="700" fill="#1e293b">N</text>
+      <text x="326" y="582" font-size="10.5" fill="#475569">offers</text>
+
+      <!-- CATEGORY (x=28..298, y=685..805) to FOOD_ITEM (x=405..675, y=545..805) : 1:N -->
+      <path d="M 298 745 L 405 745" stroke="#334155" stroke-width="2" fill="none" marker-end="url(#arrow)" />
+      <text x="308" y="737" font-size="11" font-weight="700" fill="#1e293b">1</text>
+      <text x="384" y="737" font-size="11" font-weight="700" fill="#1e293b">N</text>
+      <text x="315" y="762" font-size="10.5" fill="#475569">classifies</text>
+
+      <!-- ORDERS (x=405..675, y=24..314) to ORDER_ITEM (x=405..675, y=355..510) : 1:N -->
+      <path d="M 540 314 L 540 355" stroke="#334155" stroke-width="2" fill="none" marker-end="url(#arrow)" />
+      <text x="548" y="330" font-size="11" font-weight="700" fill="#1e293b">1</text>
+      <text x="548" y="350" font-size="11" font-weight="700" fill="#1e293b">N</text>
+      <text x="556" y="340" font-size="10.5" fill="#475569">contains</text>
+
+      <!-- FOOD_ITEM (x=405..675, y=545..805) to ORDER_ITEM (x=405..675, y=355..510) : 1:N -->
+      <path d="M 540 545 L 540 510" stroke="#334155" stroke-width="2" fill="none" marker-end="url(#arrow)" />
+      <text x="548" y="538" font-size="11" font-weight="700" fill="#1e293b">1</text>
+      <text x="548" y="521" font-size="11" font-weight="700" fill="#1e293b">N</text>
+      <text x="556" y="531" font-size="10.5" fill="#475569">included in</text>
+
+      <!-- ORDERS (x=405..675, y=24..314) to PAYMENT (x=780..1050, y=24..240) : 1:1 -->
+      <path d="M 675 110 L 780 110" stroke="#334155" stroke-width="2" fill="none" marker-end="url(#arrow)" />
+      <text x="688" y="102" font-size="11" font-weight="700" fill="#1e293b">1</text>
+      <text x="760" y="102" font-size="11" font-weight="700" fill="#1e293b">1</text>
+      <text x="705" y="126" font-size="10.5" fill="#475569">settled by</text>
+
+      <!-- ORDERS (x=405..675, y=24..314) to DELIVERY (x=780..1050, y=275..520) : 1:1 -->
+      <path d="M 675 240 L 725 240 L 725 360 L 780 360" stroke="#334155" stroke-width="2" fill="none" marker-end="url(#arrow)" />
+      <text x="688" y="232" font-size="11" font-weight="700" fill="#1e293b">1</text>
+      <text x="760" y="352" font-size="11" font-weight="700" fill="#1e293b">1</text>
+      <text x="682" y="315" font-size="10.5" fill="#475569">fulfilled by</text>
+
+      <!-- Hybrid link: FOOD_ITEM to MongoDB menu_details (x=1120..1435, y=420..815) : 1:1 Doc Link -->
+      <path d="M 675 645 L 1120 645" stroke="#047857" stroke-width="2.4" stroke-dasharray="7,5" fill="none" marker-end="url(#arrow-green)" />
+      <text x="690" y="636" font-size="11" font-weight="700" fill="#047857">1</text>
+      <text x="1062" y="636" font-size="11" font-weight="700" fill="#047857">1 (Doc)</text>
+      <text x="795" y="636" font-size="11" font-weight="600" fill="#047857">Hybrid Link via food_item_id &amp; restaurant_id</text>
+    </svg>
+
+    <!-- 1. CUSTOMER -->
+    <div class="entity" style="left: 28px; top: 24px;">
+      <div class="ent-head"><span>CUSTOMER</span><span class="sub">MySQL</span></div>
+      <div class="ent-body">
+        <div class="attr"><span class="left"><span class="kbadge pk">PK</span> customer_id</span><span class="type">INT</span></div>
+        <div class="attr"><span class="left">full_name</span><span class="type">VARCHAR(100)</span></div>
+        <div class="attr"><span class="left"><span class="kbadge uk">UK</span> email</span><span class="type">VARCHAR(120)</span></div>
+        <div class="attr"><span class="left"><span class="kbadge uk">UK</span> phone</span><span class="type">VARCHAR(20)</span></div>
+        <div class="attr"><span class="left">street_address</span><span class="type">VARCHAR(200)</span></div>
+        <div class="attr"><span class="left">city</span><span class="type">VARCHAR(60)</span></div>
+        <div class="attr"><span class="left">postal_code</span><span class="type">VARCHAR(12)</span></div>
+        <div class="attr"><span class="left">registered_at</span><span class="type">DATETIME</span></div>
+        <div class="attr"><span class="left">is_active</span><span class="type">TINYINT(1)</span></div>
+      </div>
+    </div>
+
+    <!-- 2. RESTAURANT -->
+    <div class="entity" style="left: 28px; top: 350px;">
+      <div class="ent-head"><span>RESTAURANT</span><span class="sub">MySQL</span></div>
+      <div class="ent-body">
+        <div class="attr"><span class="left"><span class="kbadge pk">PK</span> restaurant_id</span><span class="type">INT</span></div>
+        <div class="attr"><span class="left">restaurant_name</span><span class="type">VARCHAR(120)</span></div>
+        <div class="attr"><span class="left">cuisine_type</span><span class="type">VARCHAR(60)</span></div>
+        <div class="attr"><span class="left">city</span><span class="type">VARCHAR(60)</span></div>
+        <div class="attr"><span class="left">address</span><span class="type">VARCHAR(200)</span></div>
+        <div class="attr"><span class="left">phone</span><span class="type">VARCHAR(20)</span></div>
+        <div class="attr"><span class="left">rating</span><span class="type">DECIMAL(3,2)</span></div>
+        <div class="attr"><span class="left">avg_prep_mins</span><span class="type">INT</span></div>
+        <div class="attr"><span class="left">is_active</span><span class="type">TINYINT(1)</span></div>
+        <div class="attr"><span class="left">onboarded_at</span><span class="type">DATE</span></div>
+      </div>
+    </div>
+
+    <!-- 3. CATEGORY -->
+    <div class="entity" style="left: 28px; top: 685px;">
+      <div class="ent-head"><span>CATEGORY</span><span class="sub">MySQL</span></div>
+      <div class="ent-body">
+        <div class="attr"><span class="left"><span class="kbadge pk">PK</span> category_id</span><span class="type">INT</span></div>
+        <div class="attr"><span class="left"><span class="kbadge uk">UK</span> category_name</span><span class="type">VARCHAR(60)</span></div>
+        <div class="attr"><span class="left">description</span><span class="type">VARCHAR(255)</span></div>
+      </div>
+    </div>
+
+    <!-- 5. ORDERS -->
+    <div class="entity" style="left: 405px; top: 24px;">
+      <div class="ent-head"><span>ORDERS</span><span class="sub">MySQL</span></div>
+      <div class="ent-body">
+        <div class="attr"><span class="left"><span class="kbadge pk">PK</span> order_id</span><span class="type">INT</span></div>
+        <div class="attr"><span class="left"><span class="kbadge fk">FK</span> customer_id</span><span class="type">INT</span></div>
+        <div class="attr"><span class="left"><span class="kbadge fk">FK</span> restaurant_id</span><span class="type">INT</span></div>
+        <div class="attr"><span class="left">order_date</span><span class="type">DATETIME</span></div>
+        <div class="attr"><span class="left">order_status</span><span class="type">ENUM(...)</span></div>
+        <div class="attr"><span class="left">delivery_address</span><span class="type">VARCHAR(255)</span></div>
+        <div class="attr"><span class="left">subtotal_amount</span><span class="type">DECIMAL(10,2)</span></div>
+        <div class="attr"><span class="left">tax_amount</span><span class="type">DECIMAL(10,2)</span></div>
+        <div class="attr"><span class="left">delivery_fee</span><span class="type">DECIMAL(10,2)</span></div>
+        <div class="attr"><span class="left">total_amount</span><span class="type">DECIMAL(10,2)</span></div>
+      </div>
+    </div>
+
+    <!-- 6. ORDER_ITEM -->
+    <div class="entity" style="left: 405px; top: 355px;">
+      <div class="ent-head"><span>ORDER_ITEM</span><span class="sub">MySQL</span></div>
+      <div class="ent-body">
+        <div class="attr"><span class="left"><span class="kbadge pk">PK</span> order_item_id</span><span class="type">INT</span></div>
+        <div class="attr"><span class="left"><span class="kbadge fk">FK</span> order_id</span><span class="type">INT</span></div>
+        <div class="attr"><span class="left"><span class="kbadge fk">FK</span> food_item_id</span><span class="type">INT</span></div>
+        <div class="attr"><span class="left">quantity</span><span class="type">INT</span></div>
+        <div class="attr"><span class="left">unit_price</span><span class="type">DECIMAL(10,2)</span></div>
+        <div class="attr"><span class="left">line_total</span><span class="type">DECIMAL(10,2)</span></div>
+      </div>
+    </div>
+
+    <!-- 4. FOOD_ITEM -->
+    <div class="entity" style="left: 405px; top: 545px;">
+      <div class="ent-head"><span>FOOD_ITEM</span><span class="sub">MySQL</span></div>
+      <div class="ent-body">
+        <div class="attr"><span class="left"><span class="kbadge pk">PK</span> food_item_id</span><span class="type">INT</span></div>
+        <div class="attr"><span class="left"><span class="kbadge fk">FK</span> restaurant_id</span><span class="type">INT</span></div>
+        <div class="attr"><span class="left"><span class="kbadge fk">FK</span> category_id</span><span class="type">INT</span></div>
+        <div class="attr"><span class="left">item_name</span><span class="type">VARCHAR(120)</span></div>
+        <div class="attr"><span class="left">description</span><span class="type">VARCHAR(300)</span></div>
+        <div class="attr"><span class="left">price</span><span class="type">DECIMAL(10,2)</span></div>
+        <div class="attr"><span class="left">is_veg</span><span class="type">TINYINT(1)</span></div>
+        <div class="attr"><span class="left">is_available</span><span class="type">TINYINT(1)</span></div>
+        <div class="attr"><span class="left">created_at</span><span class="type">DATETIME</span></div>
+      </div>
+    </div>
+
+    <!-- 7. PAYMENT -->
+    <div class="entity" style="left: 780px; top: 24px;">
+      <div class="ent-head"><span>PAYMENT</span><span class="sub">MySQL</span></div>
+      <div class="ent-body">
+        <div class="attr"><span class="left"><span class="kbadge pk">PK</span> payment_id</span><span class="type">INT</span></div>
+        <div class="attr"><span class="left"><span class="kbadge fk">FK</span><span class="kbadge uk">UK</span> order_id</span><span class="type">INT</span></div>
+        <div class="attr"><span class="left">payment_method</span><span class="type">ENUM(...)</span></div>
+        <div class="attr"><span class="left">payment_status</span><span class="type">ENUM(...)</span></div>
+        <div class="attr"><span class="left">amount_paid</span><span class="type">DECIMAL(10,2)</span></div>
+        <div class="attr"><span class="left"><span class="kbadge uk">UK</span> transaction_ref</span><span class="type">VARCHAR(64)</span></div>
+        <div class="attr"><span class="left">paid_at</span><span class="type">DATETIME</span></div>
+      </div>
+    </div>
+
+    <!-- 8. DELIVERY -->
+    <div class="entity" style="left: 780px; top: 275px;">
+      <div class="ent-head"><span>DELIVERY</span><span class="sub">MySQL</span></div>
+      <div class="ent-body">
+        <div class="attr"><span class="left"><span class="kbadge pk">PK</span> delivery_id</span><span class="type">INT</span></div>
+        <div class="attr"><span class="left"><span class="kbadge fk">FK</span><span class="kbadge uk">UK</span> order_id</span><span class="type">INT</span></div>
+        <div class="attr"><span class="left">partner_name</span><span class="type">VARCHAR(80)</span></div>
+        <div class="attr"><span class="left">partner_phone</span><span class="type">VARCHAR(20)</span></div>
+        <div class="attr"><span class="left">delivery_status</span><span class="type">ENUM(...)</span></div>
+        <div class="attr"><span class="left">assigned_at</span><span class="type">DATETIME</span></div>
+        <div class="attr"><span class="left">picked_up_at</span><span class="type">DATETIME</span></div>
+        <div class="attr"><span class="left">delivered_at</span><span class="type">DATETIME</span></div>
+        <div class="attr"><span class="left">distance_km</span><span class="type">DECIMAL(5,2)</span></div>
+      </div>
+    </div>
+
+    <!-- MongoDB Document Collection -->
+    <div class="entity nosql" style="left: 1120px; top: 410px;">
+      <div class="ent-head"><span>menu_details</span><span class="sub">MongoDB Collection</span></div>
+      <div class="ent-body">
+        <div class="attr"><span class="left"><span class="kbadge pk">_id</span> ObjectId</span><span class="type">BSON</span></div>
+        <div class="attr"><span class="left"><span class="kbadge doc">REF</span> food_item_id (Unique Idx)</span><span class="type">Int32</span></div>
+        <div class="attr"><span class="left"><span class="kbadge doc">REF</span> restaurant_id</span><span class="type">Int32</span></div>
+        <div class="attr"><span class="left">ingredients[]</span><span class="type">Array&lt;String&gt;</span></div>
+        <div class="attr"><span class="left">allergens[]</span><span class="type">Array&lt;String&gt;</span></div>
+        <div class="attr"><span class="left">dietary_tags[]</span><span class="type">Array&lt;String&gt;</span></div>
+        <div class="attr"><span class="left">spice_level</span><span class="type">String</span></div>
+        <div class="attr"><span class="left">nutrition { cal, protein, carbs, fat }</span><span class="type">SubDoc</span></div>
+        <div class="attr"><span class="left">customizations[] { group, options[] }</span><span class="type">NestedArr</span></div>
+        <div class="attr"><span class="left">prep_notes / is_chef_special</span><span class="type">Mixed</span></div>
+        <div class="attr"><span class="left">baking_method / grill_style (opt)</span><span class="type">Semi-Struct</span></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="kbadge pk">PK</span> Primary Key</span>
+      <span><span class="kbadge fk">FK</span> Foreign Key</span>
+      <span><span class="kbadge uk">UK</span> Unique Key</span>
+      <span><span class="kbadge doc">REF</span> Cross-DB Reference</span>
+      <span><strong>Solid Arrow</strong>: 3NF Relational Foreign Key (1:N / 1:1)</span>
+      <span><strong style="color:#047857;">Dashed Green Arrow</strong>: Hybrid SQL &harr; MongoDB Link</span>
+    </div>
+  </div>
+</body>
+</html>

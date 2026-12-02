@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1520px;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+    padding: 18px 22px;
+  }
+  .hdr {
+    color: #38bdf8;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #334155;
+  }
+  .cmd {
+    color: #4ade80;
+    font-size: 12px;
+    margin-bottom: 10px;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  pre {
+    font-family: inherit;
+    font-size: 11.5px;
+    line-height: 1.38;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #f1f5f9;
+  }
+</style>
+</head>
+<body>
+  <div class="hdr">SQL Multi-Table JOIN, Restaurant-Wise Sales Report (View + RANK) &amp; Top Dishes (CTE + DENSE_RANK)</div>
+  <div class="cmd">$ mysql -h 127.0.0.1 -P 3307 -u root -D food_ordering_db --table &lt; sql/queries.sql</div>
+  <pre>+----------+------------------+---------------+-----------------------------+-------------------------------------------------+--------------+----------------+-----------------+
+| order_id | order_time       | customer      | restaurant_name             | items_summary                                   | total_amount | payment_method | delivery_status |
++----------+------------------+---------------+-----------------------------+-------------------------------------------------+--------------+----------------+-----------------+
+|        1 | 2026-10-01 06:32 | James Jackson | Sunlit Mexican Eatery       | Signature Chipotle Jackfruit Burrito Bowl (x... |        67.35 | WALLET         | IN_TRANSIT      |
+|        2 | 2026-03-29 08:22 | Mason Thomas  | Bistro Mediterranean Garden | Chef&#x27;s Smoky Baba Ganoush &amp; Pita (x3), Fresh... |        50.01 | CARD           | DELIVERED       |
+|        3 | 2026-10-29 09:12 | Sophia Patel  | Seoul Fire BBQ              | Seoul Double-Fried Wings (x3)...                |        49.66 | NET_BANKING    | DELIVERED       |
+|        4 | 2026-08-18 00:01 | Elijah Hayes  | Sunlit Indian Spoon         | Old Delhi Butter Chicken (x1), Saffron Pista... |        34.17 | WALLET         | DELIVERED       |
+|        5 | 2026-06-14 20:21 | Daniel Davis  | Emerald Continental Fork    | Pan-Seared Herb Salmon (x1)...                  |        28.62 | WALLET         | DELIVERED       |
++----------+------------------+---------------+-----------------------------+-------------------------------------------------+--------------+----------------+-----------------+
++----------+-------------------------+--------------+---------------+--------+--------------+------------------+---------------+-----------------+
+| rev_rank | restaurant_name         | cuisine_type | city          | rating | total_orders | delivered_orders | gross_revenue | avg_order_value |
++----------+-------------------------+--------------+---------------+--------+--------------+------------------+---------------+-----------------+
+|        1 | Iron Skillet Burger Co. | American     | Chicago       |   4.65 |          171 |              135 |       8396.68 |           51.20 |
+|        2 | Harborfront Brasserie   | Continental  | Seattle       |   4.67 |          169 |              122 |       8280.04 |           52.41 |
+|        3 | Bangkok Basil Bistro    | Thai         | Austin        |   4.75 |          166 |              133 |       7993.69 |           50.27 |
+|        4 | Bistro Belle Vue        | Continental  | Chicago       |   4.62 |          149 |              116 |       7605.03 |           55.11 |
+|        5 | Verde Agave Grill       | Mexican      | Denver        |   4.68 |          160 |              127 |       7421.18 |           47.27 |
+|        6 | Seoul Fire BBQ          | Korean       | San Francisco |   4.84 |          161 |              124 |       7398.64 |           48.36 |
+|        7 | Roma Mia Osteria        | Italian      | Boston        |   4.71 |          165 |              129 |       7198.07 |           46.14 |
+|        8 | Bombay Spice Pavilion   | Indian       | San Francisco |   4.74 |          145 |              113 |       7193.57 |           52.13 |
+|        9 | Sakura Umami House      | Japanese     | San Francisco |   4.88 |          159 |              118 |       7047.59 |           46.37 |
+|       10 | Saffron &amp; Ember Kitchen | Indian       | New York      |   4.85 |          142 |              113 |       6976.87 |           51.68 |
++----------+-------------------------+--------------+---------------+--------+--------------+------------------+---------------+-----------------+
++---------------------------+-----+----------------------------+------------+---------+
+| restaurant_name           | rnk | item_name                  | units_sold | revenue |
++---------------------------+-----+----------------------------+------------+---------+
+| Napoli Woodfire Trattoria |   1 | Spicy Diavola Pepperoni    |         47 |  846.00 |
+| Napoli Woodfire Trattoria |   2 | Sicilian Blood Orange Soda |         47 |  246.75 |
+| Saffron &amp; Ember Kitchen   |   1 | Hyderabadi Dum Biryani     |         55 | 1058.75 |
+| Saffron &amp; Ember Kitchen   |   2 | Malabar Coconut Veg Curry  |         55 |  852.50 |
+| Sakura Umami House        |   1 | Wagyu Katsu Sando          |         49 | 1151.50 |
+| Sakura Umami House        |   2 | Yuzu Sparkling Tonic       |         49 |  281.75 |
++---------------------------+-----+----------------------------+------------+---------+</pre>
+</body>
+</html>

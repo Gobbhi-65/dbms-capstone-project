@@ -1,0 +1,153 @@
+{
+  "mysql": [
+    {
+      "id": "B1",
+      "name": "Restaurant City + Cuisine + Rating",
+      "before": {
+        "median_ms": 0.384,
+        "mean_ms": 0.388,
+        "min_ms": 0.366,
+        "rows_returned": 1,
+        "explain_analyze": "-> Sort: restaurant.rating DESC  (cost=41.2 rows=400) (actual time=0.306..0.306 rows=1 loops=1)\n    -> Filter: ((restaurant.is_active = 1) and (restaurant.city = 'New York') and (restaurant.cuisine_type = 'Italian') and (restaurant.rating >= 4.50))  (cost=41.2 rows=400) (actual time=0.144..0.294 rows=1 loops=1)\n        -> Table scan on RESTAURANT  (cost=41.2 rows=400) (actual time=0.141..0.261 rows=400 loops=1)",
+        "query_cost": "42.25"
+      },
+      "after": {
+        "median_ms": 0.255,
+        "mean_ms": 0.262,
+        "min_ms": 0.234,
+        "rows_returned": 1,
+        "explain_analyze": "-> Index range scan on RESTAURANT using idx_rest_city_cuisine_active_rating over (city = 'New York' AND cuisine_type = 'Italian' AND is_active = 1 AND 4.50 <= rating) (reverse), with index condition: ((restaurant.is_active = 1) and (restaurant.city = 'New York') and (restaurant.cuisine_type = 'Italian') and (restaurant.rating >= 4.50))  (cost=0.71 rows=1) (actual time=0.0119..0.0138 rows=1 loops=1)",
+        "query_cost": "0.71"
+      },
+      "speedup_x": 1.51
+    },
+    {
+      "id": "B2",
+      "name": "Veg Food Items Price Filter (Top 25)",
+      "before": {
+        "median_ms": 1.652,
+        "mean_ms": 1.69,
+        "min_ms": 1.566,
+        "rows_returned": 25,
+        "explain_analyze": "-> Limit: 25 row(s)  (cost=498 rows=25) (actual time=1.44..1.44 rows=25 loops=1)\n    -> Sort: food_item.price, limit input to 25 row(s) per chunk  (cost=498 rows=4026) (actual time=1.43..1.44 rows=25 loops=1)\n        -> Filter: ((food_item.is_veg = 1) and (food_item.is_available = 1) and (food_item.price between 12.00 and 13.50))  (cost=498 rows=4026) (actual time=0.038..1.39 rows=271 loops=1)\n            -> Table scan on FOOD_ITEM  (cost=498 rows=4026) (actual time=0.0334..1.08 rows=4000 loops=1)",
+        "query_cost": "502.21"
+      },
+      "after": {
+        "median_ms": 0.368,
+        "mean_ms": 0.37,
+        "min_ms": 0.346,
+        "rows_returned": 25,
+        "explain_analyze": "-> Limit: 25 row(s)  (cost=321 rows=25) (actual time=0.0514..0.0559 rows=25 loops=1)\n    -> Index range scan on FOOD_ITEM using idx_food_avail_veg_price over (is_available = 1 AND is_veg = 1 AND 12.00 <= price <= 13.50), with index condition: ((food_item.is_veg = 1) and (food_item.is_available = 1) and (food_item.price between 12.00 and 13.50))  (cost=321 rows=271) (actual time=0.0508..0.0542 rows=25 loops=1)",
+        "query_cost": "320.98"
+      },
+      "speedup_x": 4.49
+    },
+    {
+      "id": "B3",
+      "name": "Food Keyword Search ('Truffle')",
+      "before": {
+        "median_ms": 4.2,
+        "mean_ms": 4.259,
+        "min_ms": 4.067,
+        "rows_returned": 115,
+        "explain_analyze": "-> Sort: food_item.price  (cost=498 rows=4026) (actual time=3.47..3.47 rows=115 loops=1)\n    -> Filter: ((food_item.is_available = 1) and ((food_item.item_name like '%Truffle%') or (food_item.`description` like '%Truffle%')))  (cost=498 rows=4026) (actual time=0.0367..3.43 rows=115 loops=1)\n        -> Table scan on FOOD_ITEM  (cost=498 rows=4026) (actual time=0.0271..1.12 rows=4000 loops=1)",
+        "query_cost": "582.22"
+      },
+      "after": {
+        "median_ms": 1.015,
+        "mean_ms": 1.024,
+        "min_ms": 0.965,
+        "rows_returned": 115,
+        "explain_analyze": "-> Sort row IDs: food_item.price  (cost=1.08 rows=1) (actual time=0.5..0.572 rows=115 loops=1)\n    -> Filter: ((food_item.is_available = 1) and (match food_item.item_name,food_item.`description` against ('+Truffle' in boolean mode)))  (cost=1.08 rows=1) (actual time=0.0328..0.458 rows=115 loops=1)\n        -> Full-text index search on FOOD_ITEM using ft_food_name_desc (item_name='+Truffle')  (cost=1.08 rows=1) (actual time=0.0314..0.446 rows=120 loops=1)",
+        "query_cost": "1.08"
+      },
+      "speedup_x": 4.14
+    },
+    {
+      "id": "B4",
+      "name": "Q4 Delivered Orders Revenue Aggregation",
+      "before": {
+        "median_ms": 13.848,
+        "mean_ms": 13.901,
+        "min_ms": 13.406,
+        "rows_returned": 10,
+        "explain_analyze": "-> Limit: 10 row(s)  (actual time=14.1..14.1 rows=10 loops=1)\n    -> Sort: revenue DESC, limit input to 10 row(s) per chunk  (actual time=14.1..14.1 rows=10 loops=1)\n        -> Stream results  (cost=1252 rows=223) (actual time=0.315..14 rows=391 loops=1)\n            -> Group aggregate: sum(orders.total_amount), count(0)  (cost=1252 rows=223) (actual time=0.313..13.9 rows=391 loops=1)\n                -> Filter: ((orders.order_status = 'DELIVERED') and (orders.order_date between '2026-09-01 00:00:00' and '2026-11-30 23:59:59'))  (cost=1230 rows=223) (actual time=0.124..13.6 rows=2272 loops=1)\n                    -> Index scan on ORDERS using fk_orders_restaurant  (cost=1230 rows=12057) (actual time=0.118..9.43 rows=12000 loops=1)",
+        "query_cost": "1229.95"
+      },
+      "after": {
+        "median_ms": 2.95,
+        "mean_ms": 2.917,
+        "min_ms": 2.644,
+        "rows_returned": 10,
+        "explain_analyze": "-> Limit: 10 row(s)  (actual time=2.75..2.75 rows=10 loops=1)\n    -> Sort: revenue DESC, limit input to 10 row(s) per chunk  (actual time=2.75..2.75 rows=10 loops=1)\n        -> Table scan on <temporary>  (actual time=2.66..2.69 rows=391 loops=1)\n            -> Aggregate using temporary table  (actual time=2.66..2.66 rows=391 loops=1)\n                -> Filter: ((orders.order_status = 'DELIVERED') and (orders.order_date between '2026-09-01 00:00:00' and '2026-11-30 23:59:59'))  (cost=460 rows=2272) (actual time=0.036..1.84 rows=2272 loops=1)\n                    -> Covering index range scan on ORDERS using idx_orders_status_date_rest_amt over (order_status = 'DELIVERED' AND '2026-09-01 00:00:00' <= order_date <= '2026-11-30 23:59:59')  (cost=460 rows=2272) (actual time=0.0336..0.691 rows=2272 loops=1)",
+        "query_cost": "460.42"
+      },
+      "speedup_x": 4.69
+    }
+  ],
+  "mongodb": [
+    {
+      "id": "M1",
+      "name": "Lookup by food_item_id",
+      "before": {
+        "median_ms": 1.555,
+        "mean_ms": 1.564,
+        "stage": "COLLSCAN",
+        "docs_examined": 4000,
+        "keys_examined": 0,
+        "n_returned": 1
+      },
+      "after": {
+        "median_ms": 0.26,
+        "mean_ms": 0.268,
+        "stage": "EXPRESS_IXSCAN",
+        "docs_examined": 1,
+        "keys_examined": 1,
+        "n_returned": 1
+      },
+      "speedup_x": 5.98
+    },
+    {
+      "id": "M2",
+      "name": "Restaurant + Calories <= 550",
+      "before": {
+        "median_ms": 1.645,
+        "mean_ms": 1.717,
+        "stage": "COLLSCAN",
+        "docs_examined": 4000,
+        "keys_examined": 0,
+        "n_returned": 5
+      },
+      "after": {
+        "median_ms": 0.355,
+        "mean_ms": 0.364,
+        "stage": "IXSCAN",
+        "docs_examined": 5,
+        "keys_examined": 5,
+        "n_returned": 5
+      },
+      "speedup_x": 4.63
+    },
+    {
+      "id": "M3",
+      "name": "Dietary Tag (keto) + Spice (hot)",
+      "before": {
+        "median_ms": 2.917,
+        "mean_ms": 2.973,
+        "stage": "COLLSCAN",
+        "docs_examined": 4000,
+        "keys_examined": 0,
+        "n_returned": 80
+      },
+      "after": {
+        "median_ms": 0.885,
+        "mean_ms": 0.903,
+        "stage": "IXSCAN",
+        "docs_examined": 80,
+        "keys_examined": 80,
+        "n_returned": 80
+      },
+      "speedup_x": 3.3
+    }
+  ]
+}
